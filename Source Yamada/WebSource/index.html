@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="id-ID">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AquaClear Dashboard</title>
+    <!-- Fonts: Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Flatpickr for Time Input -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+
+    <!-- Firebase -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+
+    <!-- Phosphor Icons for modern SVG icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="light-theme">
+    <div class="background-blob blob-1"></div>
+    <div class="background-blob blob-2"></div>
+    
+    <div class="app-wrapper">
+        <header class="app-bar">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="ph-fill ph-drop"></i>
+                    <h1>AquaClear</h1>
+                </div>
+                <button id="theme-toggle" class="btn-icon" aria-label="Toggle Theme">
+                    <i id="theme-icon" class="ph-duotone ph-moon"></i>
+                </button>
+            </div>
+        </header>
+
+        <main class="container">
+            <!-- System Status Card -->
+            <section class="card glass-card fade-in">
+                <div class="card-header">
+                    <i class="ph-duotone ph-activity"></i>
+                    <h2>System Status</h2>
+                </div>
+                <div class="status-grid">
+                    <div class="status-item">
+                        <span class="status-label">Cloud Sync</span>
+                        <div class="status-indicator">
+                            <div class="pulse-ring">
+                                <span id="dot-firebase" class="dot red"></span>
+                            </div>
+                            <span id="text-firebase">Disconnected</span>
+                        </div>
+                    </div>
+                    <div class="status-item">
+                        <span class="status-label">Device Link</span>
+                        <div class="status-indicator">
+                            <div class="pulse-ring">
+                                <span id="dot-arduino" class="dot yellow"></span>
+                            </div>
+                            <span id="text-arduino">Waiting...</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <hr class="divider">
+                <div class="danger-zone">
+                    <div class="danger-info">
+                        <i class="ph-duotone ph-warning-circle text-error"></i>
+                        <span class="status-label text-error">Danger Zone</span>
+                    </div>
+                    <button id="btn-reset-wifi" class="btn-danger">Reset WiFi</button>
+                </div>
+            </section>
+
+            <!-- Dashboard Stats Card -->
+            <section class="card glass-card fade-in delay-1">
+                <div class="card-header">
+                    <i class="ph-duotone ph-chart-line-up"></i>
+                    <h2>Monitoring</h2>
+                </div>
+                <div class="stats-container">
+                    <div class="stat-box">
+                        <i class="ph-duotone ph-thermometer text-primary"></i>
+                        <span class="data-label">Water Temp</span>
+                        <span id="val-suhu" class="data-value highlight">-- °C</span>
+                    </div>
+                    <div class="stat-box">
+                        <i class="ph-duotone ph-clock-counter-clockwise text-primary"></i>
+                        <span class="data-label">Last Fed</span>
+                        <span id="val-terakhir" class="data-value highlight">--:--</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Next Feeding Standalone Banner -->
+            <section id="next-feeding-banner" class="card glass-card fade-in delay-2 standalone-banner" style="display: none;">
+                <div class="banner-left">
+                    <div class="banner-icon">
+                        <i class="ph-duotone ph-bell-ringing"></i>
+                    </div>
+                    <div class="banner-text">
+                        <span class="banner-label">Next Feeding</span>
+                        <strong id="next-feeding-time" class="banner-time">--:--</strong>
+                    </div>
+                </div>
+                <div class="banner-countdown">
+                    <span class="countdown-label">COUNTDOWN</span>
+                    <strong id="next-feeding-countdown" class="countdown-timer">--:--:--</strong>
+                </div>
+            </section>
+
+            <!-- Schedule Card -->
+            <section class="card glass-card fade-in delay-2">
+                <div class="card-header flex-between">
+                    <div class="header-left">
+                        <i class="ph-duotone ph-calendar-check"></i>
+                        <h2>Feeding Schedule</h2>
+                    </div>
+                    <button id="btn-add-jadwal" class="btn-add-schedule" title="Add Schedule">
+                        <i class="ph-duotone ph-plus"></i>
+                    </button>
+                </div>
+                
+                <div id="schedule-container" class="schedule-wrapper">
+                    <div class="empty-state">
+                        <i class="ph-duotone ph-spinner-gap spin"></i>
+                        <p>Loading schedule...</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Logs Card -->
+            <section class="card glass-card fade-in delay-3">
+                <div class="card-header flex-between">
+                    <div class="header-left">
+                        <i class="ph-duotone ph-list-dashes"></i>
+                        <h2>Feeding Logs</h2>
+                    </div>
+                    <button id="btn-clear-logs" class="btn-text-danger" title="Clear All Logs">
+                        Clear
+                    </button>
+                </div>
+                <ul id="log-list" class="log-container">
+                    <li class="empty-state">
+                        <i class="ph-duotone ph-spinner-gap spin"></i>
+                        <p>Loading logs...</p>
+                    </li>
+                </ul>
+            </section>
+        </main>
+    </div>
+
+    <!-- Add Schedule Modal -->
+    <div id="modal-add-schedule" class="modal-overlay">
+        <div class="modal-content glass-card">
+            <h2 style="color: var(--text-primary); margin-bottom: 20px;">Set Feeding Time</h2>
+            
+            <div class="clock-container">
+                <div class="analog-clock">
+                    <div class="clock-mark mark-12"></div>
+                    <div class="clock-mark mark-3"></div>
+                    <div class="clock-mark mark-6"></div>
+                    <div class="clock-mark mark-9"></div>
+                    <div class="hand hour-hand" id="hour-hand"></div>
+                    <div class="hand minute-hand" id="minute-hand"></div>
+                    <div class="clock-center"></div>
+                </div>
+            </div>
+            
+            <div class="digital-time-wrapper">
+                <input type="number" id="input-hour" class="digital-time-input active" min="0" max="23" value="09">
+                <span class="time-separator">:</span>
+                <input type="number" id="input-minute" class="digital-time-input" min="0" max="59" value="00">
+            </div>
+            
+            <div class="modal-actions" style="display: flex; gap: 12px; width: 100%; justify-content: center;">
+                <button id="btn-cancel-modal" class="btn-text-danger">Cancel</button>
+                <button id="btn-save-modal" class="btn-success"><i class="ph-duotone ph-check-circle"></i> Save</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
